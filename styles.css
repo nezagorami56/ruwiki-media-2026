@@ -1,0 +1,76 @@
+:root { color-scheme: light dark; --font-size-base:16px; --background:#fff; --foreground:#202124; --muted-foreground:#60646c; --card:#f1f2f4; --border:#dfe1e6; --primary:#24262b; --primary-foreground:#fff; --chart-1:#3297f5; --chart-2:#995cdb; --chart-3:#31a780; --chart-4:#d18b27; --chart-5:#d55986; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--background); color:var(--foreground); font:16px/1.5 Arial,Helvetica,sans-serif; }
+main { max-width:1120px; margin:0 auto; padding:32px 24px 48px; }
+h1,h2,h3,p,dl { margin:0; }
+h2 { font-size:1.5rem; font-weight:600; line-height:1.3; }
+h3 { font-size:1.125rem; font-weight:600; }
+button,input,select { font:inherit; color:inherit; }
+button,select,input[type=checkbox] { cursor:pointer; }
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:3px solid var(--chart-1); outline-offset:3px; }
+.text-small { font-size:.875rem; }
+.text-muted { color:var(--muted-foreground); }
+.tabular-nums { font-variant-numeric:tabular-nums; }
+.viz-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.form-label { display:flex; flex-direction:column; gap:5px; position:relative; min-width:0; }
+.form-label:has(select)::after { content:''; position:absolute; right:16px; bottom:18px; width:7px; height:7px; border-right:1.5px solid var(--muted-foreground); border-bottom:1.5px solid var(--muted-foreground); transform:rotate(45deg); pointer-events:none; }
+.form-select { appearance:none; width:100%; padding:9px 38px 9px 13px; background:var(--background); border:1px solid var(--border); border-radius:9px; min-height:44px; }
+.form-check { display:inline-flex; align-items:center; gap:8px; min-height:36px; cursor:pointer; }
+.form-check-input { accent-color:var(--primary); width:16px; height:16px; margin:0; flex-shrink:0; }
+.viz-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.card { background:var(--card); padding:14px 16px; border-radius:15px; }
+.viz-stat { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.viz-stat-value { font-size:clamp(1.125rem,2.7vw,1.625rem); font-weight:500; white-space:nowrap; }
+.viz-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.btn { border:1px solid var(--border); border-radius:9px; background:var(--background); padding:8px 15px; min-height:40px; }
+.btn[aria-pressed=true] { color:var(--primary-foreground); border-color:var(--primary); background:var(--primary); }
+details>summary { cursor:pointer; padding:5px 0; }
+.chart-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:8px 0 22px; flex-wrap:wrap; }
+.chart-header .form-label { font-size:.875rem; }
+.chart-header .form-select { min-width:176px; }
+.chart-unit { margin-top:3px; color:var(--muted-foreground); font-size:.875rem; }
+.chart-layout { display:grid; grid-template-columns:72px minmax(0,1fr); gap:8px; }
+.chart-axis { height:280px; position:relative; color:var(--muted-foreground); font-size:.75rem; font-variant-numeric:tabular-nums; }
+.chart-tick { position:absolute; right:0; transform:translateY(-50%); white-space:nowrap; }
+.chart-scroll { overflow-x:auto; overscroll-behavior-inline:contain; padding:0 2px 4px; }
+.chart-columns { display:grid; grid-template-columns:repeat(var(--months),minmax(48px,1fr)); gap:7px; min-width:calc(var(--months) * 55px); position:relative; }
+.chart-grid { position:absolute; inset:0 0 auto; height:280px; pointer-events:none; }
+.chart-gridline { position:absolute; left:0; right:0; height:1px; background:var(--border); }
+.chart-month { min-width:0; position:relative; }
+.chart-bar { display:block; position:relative; border:0; padding:0; margin:0; background:transparent; width:100%; height:280px; border-radius:4px; }
+.chart-bars { display:flex; align-items:flex-end; justify-content:center; gap:3px; height:100%; padding:0 5px; }
+.chart-fill { flex:1; max-width:56px; min-width:0; height:var(--bar-height); background:var(--bar-color); border-radius:5px 5px 0 0; transition:height .2s ease; position:relative; }
+.chart-zero { background:transparent; height:1px; border-bottom:1px solid var(--bar-color); }
+.chart-missing { background:transparent; height:1px; border-bottom:1px dashed var(--muted-foreground); }
+.chart-label { display:block; font-size:.75rem; text-align:center; padding-top:10px; min-height:34px; color:var(--muted-foreground); }
+.chart-legend { display:flex; gap:8px 18px; flex-wrap:wrap; margin:10px 0 0 80px; font-size:.875rem; }
+.chart-legend-item { display:flex; align-items:center; gap:6px; }
+.chart-swatch { width:10px; height:10px; border-radius:2px; background:var(--swatch-color); }
+.chart-detail { min-height:24px; font-size:.875rem; margin:9px 0 0 80px; font-variant-numeric:tabular-nums; }
+.chart-description { font-size:.875rem; color:var(--muted-foreground); margin-top:10px; }
+.chart-empty { padding:40px 0; text-align:center; color:var(--muted-foreground); }
+@media(max-width:640px) { main { padding:22px 16px 36px; } .viz-grid { grid-template-columns:1fr; } .viz-stat-value { font-size:1.5rem; } .chart-layout { grid-template-columns:62px minmax(0,1fr); } .chart-legend,.chart-detail { margin-left:70px; } .viz-controls { grid-template-columns:1fr; } .chart-header { align-items:flex-start; } }
+@media(pointer:coarse) { .btn,.form-check { min-height:44px; } }
+@media(prefers-reduced-motion:reduce) { .chart-fill { transition:none; } }
+@media(prefers-color-scheme:dark) { :root { --background:#191a1d; --foreground:#f1f2f5; --muted-foreground:#b7bbc4; --card:#2a2c31; --border:#40434b; --primary:#f0f1f4; --primary-foreground:#191a1d; } }
+
+/* Report layout */
+
+    #ruwiki-media-report-2026 { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * 1.2); color: var(--foreground); }
+    #ruwiki-media-report-2026 .report-heading { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * .4); padding-right: 0; }
+    #ruwiki-media-report-2026 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    #ruwiki-media-report-2026 legend { padding: 0; margin-bottom: calc(var(--font-size-base) * .5); font-weight: 500; }
+    #ruwiki-media-report-2026 .report-platforms { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * .6) calc(var(--font-size-base) * 1.3); }
+    #ruwiki-media-report-2026 .report-status { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * .4); }
+    #ruwiki-media-report-2026 .report-chart { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * .8); }
+    #ruwiki-media-report-2026 .report-warnings { margin: 0; padding-left: calc(var(--font-size-base) * 1.4); display: flex; flex-direction: column; gap: calc(var(--font-size-base) * .3); }
+    #ruwiki-media-report-2026 .report-metrics { margin-top: calc(var(--font-size-base) * .5); }
+    #ruwiki-media-report-2026 .report-platform-detail { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * .6); margin-top: calc(var(--font-size-base) * 1); }
+    #ruwiki-media-report-2026 .report-detail-values { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * .5) calc(var(--font-size-base) * 1.3); }
+    #ruwiki-media-report-2026 .report-detail-values div { display: flex; flex-direction: column; gap: calc(var(--font-size-base) * .15); }
+    #ruwiki-media-report-2026 .report-detail-values dt { color: var(--muted-foreground); }
+    #ruwiki-media-report-2026 .report-detail-values dd { margin: 0; }
+    #ruwiki-media-report-2026 details > summary { font-weight: 500; }
+    #ruwiki-media-report-2026 [data-chart-error]:empty { display: none; }
+    @media (max-width: 450px) { #ruwiki-media-report-2026 .report-heading { padding-right: 0; } }
+  
