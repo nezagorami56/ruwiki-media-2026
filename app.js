@@ -10,7 +10,7 @@ const reportPreferences=(()=>{
   const ids = ['ozon', 'wb', 'avito', 'dzen', 'urbanads'];
   const names = {ozon: 'Ozon', wb: 'Wildberries', avito: 'Авито', dzen: 'Дзен', urbanads: 'UrbanAds'};
   const months = ['', 'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-  const shortMonths = ['', 'Янв.', 'Фев.', 'Март', 'Апр.', 'Май', 'Июнь', 'Июль', 'Авг.', 'Сент.', 'Окт.', 'Нояб.', 'Дек. 1–9'];
+  const shortMonths = ['', 'Янв.', 'Фев.', 'Март', 'Апр.', 'Май', 'Июнь', 'Июль', 'Авг.', 'Сент.', 'Окт.', 'Нояб.', 'Дек.'];
   const version = 'ruwiki-media-2026-20261210';
   const metrics = {
     impressions: {label: 'Показы', field: 'impressions', title: 'Показы по месяцам', axis: 'Показы, шт.', format: {style: 'decimal', maximumFractionDigits: 0}},
@@ -30,9 +30,10 @@ const reportPreferences=(()=>{
   function aggregate(rows) {
     if (!rows.length) return {count: 0, impressions: null, clicks: null, kopeks: null, ctr: null, cpc: null, cpm: null};
     const totals = rows.reduce((a, r) => ({count: a.count + 1, impressions: a.impressions + r.impressions, clicks: a.clicks + r.clicks, kopeks: a.kopeks + r.kopeks}), {count: 0, impressions: 0, clicks: 0, kopeks: 0});
+    const costsAligned = !rows.some(r => r.costCoverageMismatch);
     return {...totals, ctr: totals.impressions ? totals.clicks / totals.impressions : null,
-      cpc: totals.clicks ? totals.kopeks / 100 / totals.clicks : null,
-      cpm: totals.impressions ? totals.kopeks / 100 / totals.impressions * 1000 : null};
+      cpc: costsAligned && totals.clicks ? totals.kopeks / 100 / totals.clicks : null,
+      cpm: costsAligned && totals.impressions ? totals.kopeks / 100 / totals.impressions * 1000 : null};
   }
   function derive(data, rawState) {
     const state = normalizeState(rawState);
@@ -41,15 +42,14 @@ const reportPreferences=(()=>{
     const warnings = [];
     const selected = p => state.platforms.includes(p);
     if (!state.platforms.length) warnings.push('Выберите хотя бы одну площадку.');
-    if (selected('wb') && selectedMonths.includes(11)) warnings.push('Wildberries · ноябрь: нет данных за 1 и 23–30 ноября; учтены только 2–22-е.');
-    if (selected('wb') && selectedMonths.includes(12)) warnings.push('Wildberries · декабрь: отчёт за 1–9 декабря отсутствует.');
-    if (selected('ozon') && selectedMonths.includes(1)) warnings.push('Ozon · январь: расход предварительный; расхождение с итогом источника 9 000,24 ₽.');
-    if (state.platforms.length && selectedMonths.includes(12)) warnings.push('Декабрь · срез по 9 декабря; 10–31 декабря ещё не закрыты.');
+    for (const warning of data.metadata.warnings) {
+      if ((!warning.platform || selected(warning.platform)) && selectedMonths.some(m => warning.months.includes(m)) && state.platforms.length) warnings.push(warning.text);
+    }
     const costBasisUnverified = selected('avito') || selected('dzen') || (selected('ozon') && selectedMonths.some(m => m >= 7 && m <= 10));
     if (costBasisUnverified) warnings.push('Расходы · исходная база; НДС и комиссии по части выбранных источников требуют сверки.');
     const monthly = selectedMonths.map(month => {
       const reported = rows.filter(r => r.month === month);
-      return {month, label: shortMonths[month] + (month === 11 && selected('wb') ? ' *' : ''),
+      return {month, label: shortMonths[month] + (month === 12 ? ` 1–${data.metadata.cutoffDay} *` : month === 11 && selected('wb') ? ' *' : ''),
         ...aggregate(reported), missing: state.platforms.filter(p => !reported.some(r => r.platform === p))};
     });
     const perPlatform = state.platforms.map(platform => {
@@ -70,7 +70,7 @@ const reportPreferences=(()=>{
     const metric = metrics[view.state.metric];
     const config = {
       id: 'ruwiki-media-monthly-2026', title: metric.title,
-      description: `${view.periodLabel}. Сумма доступных данных выбранных площадок. ${view.state.metric === 'spend' ? 'Расходы в исходной базе НДС и комиссий. ' : ''}${view.warnings.filter(s => s.startsWith('Wildberries') || s.startsWith('Декабрь') || (view.state.metric === 'spend' && (s.startsWith('Ozon') || s.startsWith('Расходы')))).join(' ')}`,
+      description: `${view.periodLabel}. Сумма доступных данных выбранных площадок. ${view.state.metric === 'spend' ? 'Расходы в исходной базе НДС и комиссий. ' : ''}${view.warnings.filter(s => s.startsWith('Wildberries') || s.startsWith('UrbanAds') || s.startsWith('Декабрь') || (view.state.metric === 'spend' && (s.startsWith('Ozon') || s.startsWith('Расходы')))).join(' ')}`,
       height: 300,
       spec: {type: 'bar', x: 'month', y: metric.field, xLabel: 'Месяц 2026', yLabel: metric.axis,
         startAtZero: true, sortOrder: 'original', valueFormat: {...metric.format},
@@ -108,7 +108,7 @@ const reportPreferences=(()=>{
     for (let month = 1; month <= 12; month++) {
       for (const select of [monthFrom, monthTo]) {
         const option = document.createElement('option');
-        option.value = String(month); option.textContent = MediaReportModel.months[month] + (month === 12 ? ' · 1–9' : '');
+        option.value = String(month); option.textContent = MediaReportModel.months[month] + (month === 12 ? ` · 1–${data.metadata.cutoffDay}` : '');
         select.append(option);
       }
     }
@@ -118,7 +118,7 @@ const reportPreferences=(()=>{
     restorePrivate(reportPreferences?.snapshot);
     function save() {
       if (typeof reportPreferences?.save !== 'function') return;
-      const snapshot = {modelContent: {...state, year: 2026, cutoff: '2026-12-09'}, privateContent: {detailsOpen: details.open}};
+      const snapshot = {modelContent: {...state, year: 2026, cutoff: data.metadata.cutoff}, privateContent: {detailsOpen: details.open}};
       const serialized = JSON.stringify(snapshot);
       if (serialized === lastSnapshot) return;
       lastSnapshot = serialized;
@@ -146,8 +146,8 @@ const reportPreferences=(()=>{
         section.append(values);
         const coverage = [];
         if (p.missing.length) coverage.push('Нет отчёта: ' + p.missing.map(m => MediaReportModel.months[m].toLocaleLowerCase('ru-RU')).join(', '));
-        if (p.platform === 'wb' && state.from <= 11 && state.to >= 11) coverage.push('Ноябрь только 2–22-е');
-        if (state.to === 12) coverage.push('Декабрь по 9-е');
+        if (p.platform === 'wb' && state.from <= 11 && state.to >= 11) coverage.push(data.metadata.platformCoverage.wb.november);
+        if (state.to === 12 && p.records.some(r => r.month === 12)) coverage.push(data.metadata.platformCoverage[p.platform].december);
         if (!coverage.length) coverage.push('Все выбранные месяцы учтены; согласованные паузы сохранены');
         section.append(el('p', coverage.join(' · '), 'text-small'));
         section.append(el('p', data.scopes[p.platform], 'text-small text-muted'));
